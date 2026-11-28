@@ -22,3 +22,9 @@
 - Confirmed the remote repository is empty and the authenticated user has admin and push permissions.
 - Located a working Git executable at `/Library/Developer/CommandLineTools/usr/bin/git`; system licensing was not changed.
 - Deployment preflight: seven unit tests pass and the production build succeeds. The browser suite previously passed all ten checks on this same application source.
+
+- Initial publication: commit `40299bf` pushed, repository visibility set to public, Pages configured for workflow builds, and Actions run `46145703598` completed successfully.
+- User revision: remove visible copy, make the scene full-screen, freely add festive surroundings, and use pure black backgrounds including PNG exports.
+- Added ASCII scenery, small icon controls and optional settings; removed unused display font. The scene-only browser assertion failed before implementation; the updated browser suite then passed all ten cases.
+- Independent review found no material issues; its optional Escape-focus correction was applied. No default visible copy remains; all scenery shares the pause/reduced-motion time state.
+- Final revision checks: seven unit tests and ten Chrome browser tests pass, production build succeeds, and git diff has no whitespace errors. Page background is rgb(0,0,0), initial visible body text is empty, exported PNG corner is RGBA(0,0,0,255), and Escape returns focus to the settings button.

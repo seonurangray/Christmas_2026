@@ -9,86 +9,48 @@ const icons = {
   download: '<path d="M12 3v12m-5-5 5 5 5-5M5 16v4h14v-4"/>',
   rotate: '<path d="M20 7a9 9 0 0 0-15-2L3 7m0-5v5h5M4 17a9 9 0 0 0 15 2l2-2m0 5v-5h-5"/>',
   snow: '<path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3M4 10l4-1-1-4M20 14l-4 1 1 4M7 19l1-4-4-1M17 5l-1 4 4 1"/>',
-  drag: '<path d="m4 8-3 4 3 4m16-8 3 4-3 4M1 12h22"/>',
+  settings: '<path d="M4 7h16M4 17h16M8 4v6M16 14v6"/>',
   sparkle: '<path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5Z"/>',
 };
 
 const icon = (name, className = '') => `<svg class="icon ${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]}</svg>`;
 
 document.querySelector('#app').innerHTML = `
-  <header class="site-header">
-    <a class="wordmark" href="./" aria-label="Christmas, in characters. 처음으로">
-      <span class="brand-star" aria-hidden="true">*</span>
-      <span>Christmas, <span class="wordmark-sub">in characters.</span></span>
-    </a>
-    <div class="header-right">
-      <span class="edition">겨울, 2026</span>
-      <span class="header-divider" aria-hidden="true"></span>
-      <button class="save-button" id="save" aria-label="장면 저장">${icon('download')}<span>장면 저장</span></button>
+  <main class="winter-scene" aria-label="ASCII 크리스마스 풍경">
+    <canvas id="tree-canvas" role="img" tabindex="0" aria-keyshortcuts="ArrowLeft ArrowRight" aria-label="눈 내리는 밤의 입체 ASCII 크리스마스 트리. 주변에는 선물상자, 눈사람, 전나무와 초승달이 있습니다. 드래그하거나 좌우 방향키로 트리를 돌릴 수 있습니다."></canvas>
+    <div class="scene-tools" role="toolbar" aria-label="장면 조작">
+      <button id="playback" class="icon-button" aria-label="움직임 멈추기" title="움직임 멈추기">${icon('pause')}</button>
+      <span class="tool-divider" aria-hidden="true"></span>
+      <button class="theme-button" data-theme="classic" aria-label="클래식" title="클래식" aria-pressed="true"><span class="swatch swatch-classic" aria-hidden="true"></span></button>
+      <button class="theme-button" data-theme="golden" aria-label="골든" title="골든" aria-pressed="false"><span class="swatch swatch-golden" aria-hidden="true"></span></button>
+      <button class="theme-button" data-theme="frost" aria-label="프로스트" title="프로스트" aria-pressed="false"><span class="swatch swatch-frost" aria-hidden="true"></span></button>
+      <span class="tool-divider" aria-hidden="true"></span>
+      <button id="snow" class="icon-button" role="switch" aria-checked="true" aria-label="눈 내리기" title="눈 내리기">${icon('snow')}</button>
+      <button id="save" class="icon-button" aria-label="장면 저장" title="장면 저장">${icon('download')}</button>
+      <details class="settings" id="settings">
+        <summary class="icon-button" role="button" aria-label="장면 설정" title="장면 설정">${icon('settings')}</summary>
+        <div class="settings-popover">
+          <div class="setting-row">
+            <span id="rotation-label">자동 회전</span>
+            <button id="rotation" class="switch" role="switch" aria-checked="true" aria-labelledby="rotation-label"><span></span></button>
+          </div>
+          <div class="setting-row">
+            <label for="speed">회전 속도</label>
+            <input id="speed" type="range" min="0.25" max="2" step="0.25" value="1" />
+            <output id="speed-value" for="speed">1×</output>
+          </div>
+          <button id="reset" class="reset-button" aria-label="처음으로">${icon('reset')}처음으로</button>
+        </div>
+      </details>
     </div>
-  </header>
-
-  <main class="experience">
-    <section class="introduction" aria-labelledby="title">
-      <div class="intro-star" aria-hidden="true">${icon('sparkle')}<span>올겨울의 작은 반짝임</span></div>
-      <h1 id="title">문자로 피어난<br />크리스마스.</h1>
-      <p class="description">작은 문자들이 모여, 커다란 겨울이 됩니다.<br />당신만의 크리스마스를 천천히 감상해 보세요.</p>
-
-      <fieldset class="theme-picker">
-        <legend>트리의 빛</legend>
-        <div class="theme-options">
-          <button class="theme-button" data-theme="classic" aria-pressed="true"><span class="swatch swatch-classic" aria-hidden="true"></span>클래식</button>
-          <button class="theme-button" data-theme="golden" aria-pressed="false"><span class="swatch swatch-golden" aria-hidden="true"></span>골든</button>
-          <button class="theme-button" data-theme="frost" aria-pressed="false"><span class="swatch swatch-frost" aria-hidden="true"></span>프로스트</button>
-        </div>
-      </fieldset>
-
-      <div class="playback-controls">
-        <button id="playback" class="playback-button" aria-label="움직임 멈추기">${icon('pause')}<span>잠시 멈추기</span></button>
-        <button id="reset" class="reset-button" aria-label="처음으로" title="처음으로">${icon('reset')}</button>
-      </div>
-      <p class="little-note">바쁘게 흐른 하루에, 잠깐의 크리스마스.</p>
-    </section>
-
-    <section class="scene-panel" aria-label="나만의 크리스마스 트리">
-      <div class="tree-viewport">
-        <div class="tree-glow" aria-hidden="true"></div>
-        <div class="scene-status"><span class="status-dot"></span><span id="playback-status">반짝이는 중</span></div>
-        <canvas id="tree-canvas" role="img" tabindex="0" aria-keyshortcuts="ArrowLeft ArrowRight" aria-label="ASCII 문자로 이루어진 입체 크리스마스 트리. 반짝이는 별과 장식, 내리는 눈을 표현합니다. 드래그하거나 좌우 방향키로 트리를 돌릴 수 있습니다.">
-          별표와 점, 더하기 기호로 만든 초록빛 크리스마스 트리입니다. 아래 설정으로 움직임과 색을 바꿀 수 있습니다.
-        </canvas>
-      </div>
-      <p class="drag-hint">${icon('drag')}<span>드래그 또는 방향키로 트리를 돌려보세요</span></p>
-      <div class="scene-controls" aria-label="장면 설정">
-        <div class="switch-setting">
-          <span id="rotation-label">${icon('rotate')}자동 회전</span>
-          <button id="rotation" class="switch" role="switch" aria-checked="true" aria-labelledby="rotation-label"><span></span></button>
-        </div>
-        <div class="switch-setting">
-          <span id="snow-label">${icon('snow')}눈 내리기</span>
-          <button id="snow" class="switch" role="switch" aria-checked="true" aria-labelledby="snow-label"><span></span></button>
-        </div>
-        <div class="speed-setting">
-          <label for="speed">회전 속도</label>
-          <input id="speed" type="range" min="0.25" max="2" step="0.25" value="1" />
-          <output id="speed-value" for="speed">1×</output>
-        </div>
-      </div>
-    </section>
+    <div id="notice" class="notice" role="status" aria-live="polite"></div>
   </main>
-
-  <footer class="site-footer">
-    <p>작은 문자에 담은, 따뜻한 크리스마스.</p>
-    <div class="footer-signature"><span aria-hidden="true">. * +</span> Merry Christmas <span class="footer-year">2026</span></div>
-  </footer>
-  <div id="notice" class="notice" role="status" aria-live="polite"></div>
 `;
 
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 const state = createAnimationState({ reducedMotion: motionPreference.matches });
 const canvas = document.querySelector('#tree-canvas');
 const playback = document.querySelector('#playback');
-const status = document.querySelector('#playback-status');
 const speed = document.querySelector('#speed');
 const notice = document.querySelector('#notice');
 let noticeTimeout;
@@ -101,15 +63,14 @@ let scene;
 function announce(message) {
   clearTimeout(noticeTimeout);
   notice.textContent = message;
-  notice.classList.add('visible');
+  // Routine confirmations are announced without adding copy over the scenery.
   noticeTimeout = setTimeout(() => notice.classList.remove('visible'), 3500);
 }
 
 function updateControls() {
   playback.setAttribute('aria-label', state.playing ? '움직임 멈추기' : '움직임 재생하기');
-  playback.innerHTML = `${icon(state.playing ? 'pause' : 'play')}<span>${state.playing ? '잠시 멈추기' : '다시 반짝이기'}</span>`;
-  status.textContent = state.playing ? '반짝이는 중' : '잠시 쉬는 중';
-  document.querySelector('.scene-status').classList.toggle('is-paused', !state.playing);
+  playback.title = playback.getAttribute('aria-label');
+  playback.innerHTML = icon(state.playing ? 'pause' : 'play');
   document.querySelector('#rotation').setAttribute('aria-checked', String(state.rotating));
   document.querySelector('#snow').setAttribute('aria-checked', String(state.snowing));
   speed.value = state.speed;
@@ -173,6 +134,18 @@ try {
     });
   }
 
+  document.addEventListener('pointerdown', (event) => {
+    const settings = document.querySelector('#settings');
+    if (!settings.contains(event.target)) settings.open = false;
+  });
+  document.addEventListener('keydown', (event) => {
+    const settings = document.querySelector('#settings');
+    if (event.key === 'Escape' && settings.open) {
+      settings.open = false;
+      settings.querySelector('summary').focus();
+    }
+  });
+
   document.querySelector('#reset').addEventListener('click', () => {
     endDrag();
     Object.assign(state, createAnimationState({ reducedMotion: motionPreference.matches }));
@@ -188,6 +161,7 @@ try {
       announce('지금의 크리스마스를 PNG로 저장했어요.');
     } catch (error) {
       announce(error.message);
+      notice.classList.add('visible');
     } finally {
       button.disabled = false;
     }
@@ -239,7 +213,7 @@ try {
 } catch (error) {
   state.playing = false;
   updateControls();
-  status.textContent = '장면을 열지 못했어요';
   announce(error.message);
+  notice.classList.add('visible');
   for (const control of document.querySelectorAll('button, input')) control.disabled = true;
 }

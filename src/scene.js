@@ -1,5 +1,6 @@
 import { BufferGeometry, Matrix4, PerspectiveCamera, Vector3 } from 'three';
 import { createTreePoints, seededRandom } from './geometry.js';
+import { createScenery } from './scenery.js';
 
 const PALETTES = {
   classic: { needle: '#83c298', garland: '#eac278', ornament: ['#f0c781', '#d77d70', '#e4e9cb'], star: '#ffe0a2', ground: '#6b8b75' },
@@ -25,6 +26,7 @@ const COLORS = Object.fromEntries(Object.entries(PALETTES).map(([name, palette])
 export function createScene(canvas, state) {
   const context = canvas.getContext('2d');
   if (!context) throw new Error('이 브라우저에서는 트리를 그릴 수 없어요. 최신 브라우저로 다시 열어주세요.');
+  const scenery = createScenery(context, state);
 
   const points = createTreePoints();
   const geometry = new BufferGeometry().setFromPoints(points.map((point) => new Vector3(point.x, point.y, point.z)));
@@ -38,7 +40,7 @@ export function createScene(canvas, state) {
   const rotation = new Matrix4();
   const projected = new Vector3();
   const random = seededRandom(2512);
-  const snowflakes = Array.from({ length: 84 }, () => ({
+  const snowflakes = Array.from({ length: 130 }, () => ({
     x: random(), y: random(), speed: 0.4 + random() * 0.9,
     phase: random() * Math.PI * 2, size: random() > 0.85 ? 13 : 8,
     glyph: random() > 0.7 ? '+' : '.',
@@ -46,6 +48,7 @@ export function createScene(canvas, state) {
 
   let width = 0;
   let height = 0;
+  let floor = 0;
   let columns = 0;
   let cellWidth = 6.6;
   let cellHeight = 9;
@@ -70,10 +73,13 @@ export function createScene(canvas, state) {
     brightness = new Uint8Array(count);
     camera.aspect = width / height;
     // Keep the full silhouette inside portrait screens as well as desktop.
-    camera.position.z = Math.max(8.9, 5.1 / camera.aspect);
+    camera.position.z = Math.max(9.6, 6.6 / camera.aspect);
+    camera.lookAt(0, -0.25, 0);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    projected.set(0, -2.53, 0).project(camera);
+    floor = (1 - projected.y) * height * 0.5;
     render();
   }
 
@@ -95,6 +101,7 @@ export function createScene(canvas, state) {
     context.clearRect(0, 0, width, height);
     context.textAlign = 'center';
     context.textBaseline = 'middle';
+    scenery.background(width, height, floor);
     drawSnow();
     const palette = COLORS[state.theme] || COLORS.classic;
     cells.fill(-1);
@@ -164,26 +171,18 @@ export function createScene(canvas, state) {
       if (glowing) context.shadowBlur = 0;
       context.globalAlpha = 1;
     }
+    scenery.foreground(width, height, floor);
   }
 
   async function save() {
     const output = document.createElement('canvas');
-    const scale = 1400 / (width + 96);
     output.width = 1400;
-    output.height = Math.round((height + 164) * scale);
+    output.height = Math.round(height * (1400 / width));
     const image = output.getContext('2d');
-    image.fillStyle = '#081411';
+    image.fillStyle = '#000000';
     // Fill physical pixels before scaling so rounded dimensions have no alpha seam.
     image.fillRect(0, 0, output.width, output.height);
-    image.scale(scale, scale);
-    image.fillStyle = '#e7c587';
-    image.textAlign = 'center';
-    image.font = '20px Georgia, serif';
-    image.fillText('Christmas, in characters.', (width + 96) / 2, 45);
-    image.drawImage(canvas, 48, 65, width, height);
-    image.fillStyle = '#9ca9a0';
-    image.font = '11px monospace';
-    image.fillText('a little Christmas magic / 2026', (width + 96) / 2, height + 130);
+    image.drawImage(canvas, 0, 0, output.width, output.height);
     const blob = await new Promise((resolve) => output.toBlob(resolve, 'image/png'));
     if (!blob) throw new Error('장면을 저장하지 못했어요. 다시 시도해 주세요.');
     const url = URL.createObjectURL(blob);

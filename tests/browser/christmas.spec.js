@@ -7,9 +7,14 @@ test('the ASCII scene draws and animates without browser errors', async ({ page 
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: '문자로 피어난 크리스마스.' })).toBeVisible();
   const canvas = page.locator('#tree-canvas');
   await expect(canvas).toBeVisible();
+  expect(await page.locator('body').innerText()).toBe('');
+  const bounds = await canvas.boundingBox();
+  expect(bounds.x).toBe(0);
+  expect(bounds.y).toBe(0);
+  expect(bounds.width).toBe(1440);
+  expect(bounds.height).toBe(1000);
   const visiblePixels = await canvas.evaluate((element) => {
     const pixels = element.getContext('2d').getImageData(0, 0, element.width, element.height).data;
     let count = 0;
@@ -43,6 +48,7 @@ test('themes, snow, rotation, speed, dragging and reset work while paused', asyn
   await page.getByRole('switch', { name: '눈 내리기' }).click();
   await expect(page.getByRole('switch', { name: '눈 내리기' })).toHaveAttribute('aria-checked', 'false');
   expect(await frame(page)).not.toBe(golden);
+  await page.getByRole('button', { name: '장면 설정' }).click();
   await page.getByRole('switch', { name: '자동 회전' }).click();
   await expect(page.getByRole('switch', { name: '자동 회전' })).toHaveAttribute('aria-checked', 'false');
   await page.getByRole('slider', { name: '회전 속도' }).fill('1.5');
@@ -53,6 +59,7 @@ test('themes, snow, rotation, speed, dragging and reset work while paused', asyn
   await page.mouse.move(box.x + box.width / 2 + 100, box.y + box.height / 2, { steps: 6 });
   await page.mouse.up();
   expect(await frame(page)).not.toBe(beforeDrag);
+  await page.getByRole('button', { name: '장면 설정' }).click();
   await page.getByRole('button', { name: '처음으로' }).click();
   await expect(page.getByRole('button', { name: '클래식' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('switch', { name: '눈 내리기' })).toHaveAttribute('aria-checked', 'true');
@@ -118,6 +125,7 @@ test('mobile layout has no horizontal overflow and controls stay reachable', asy
   await page.goto('/');
   await expect(page.locator('#tree-canvas')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight)).toBe(true);
   await page.getByRole('button', { name: '프로스트' }).click();
   await expect(page.getByRole('button', { name: '프로스트' })).toHaveAttribute('aria-pressed', 'true');
   await page.screenshot({ path: 'test-results/mobile.png', fullPage: true });

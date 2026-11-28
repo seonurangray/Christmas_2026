@@ -11,7 +11,7 @@
 **Spec:** `docs/superpowers/specs/2026-11-28-ascii-christmas-design.md`
 
 ## Global Constraints
-- Work in the existing repository; no deployment or system license changes.
+- Work in the existing repository; public GitHub Pages deployment is now authorized. Do not change system licensing.
 - Use ASCII characters for the scene. No remotely loaded fonts, imagery or runtime CDN dependencies.
 - Speed range 0.25–2; reduced motion starts paused; hidden tabs stop the animation loop.
 
@@ -43,3 +43,12 @@
 - [x] Document local commands, controls, skill sources and verification.
 - [x] Review the actual implementation against the spec, fix material issues, rerun relevant checks.
 - [x] Provide the working local URL and note any remaining verification limits.
+
+
+### Task 4: Immersive black winter scene (user revision)
+- [x] Remove all introduction, header, footer and description text; use the entire viewport.
+- [x] Keep controls as compact accessible icons with optional settings.
+- [x] Add ASCII moon, stars, shooting stars, forest, gifts, snowman and snowdrifts.
+- [x] Apply pure black to the page and PNG exports; remove the old title font.
+- [x] Verify scene-only layout fails before the change, then passes; inspect desktop/mobile views and review the changed code.
+- [x] Run final tests and production build; prepare the change for GitHub Pages. Deployment results are recorded in GitHub Actions.
