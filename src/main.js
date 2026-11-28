@@ -16,8 +16,8 @@ const icons = {
 const icon = (name, className = '') => `<svg class="icon ${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]}</svg>`;
 
 document.querySelector('#app').innerHTML = `
-  <main class="winter-scene" aria-label="ASCII 크리스마스 풍경">
-    <canvas id="tree-canvas" role="img" tabindex="0" aria-keyshortcuts="ArrowLeft ArrowRight" aria-label="눈 내리는 밤의 입체 ASCII 크리스마스 트리. 주변에는 선물상자, 눈사람, 전나무와 초승달이 있습니다. 드래그하거나 좌우 방향키로 트리를 돌릴 수 있습니다."></canvas>
+  <main class="winter-scene" aria-label="따뜻한 ASCII 크리스마스 방">
+    <canvas id="tree-canvas" role="img" tabindex="0" aria-keyshortcuts="ArrowLeft ArrowRight" aria-label="벽난로가 타오르는 ASCII 크리스마스 방. 트리 전구가 반짝이고 창밖에는 눈이 내립니다. 작은 TV, 러그와 찻잔이 있는 테이블, 선물상자가 있습니다. 드래그하거나 방향키로 트리를 돌릴 수 있습니다."></canvas>
     <div class="scene-tools" role="toolbar" aria-label="장면 조작">
       <button id="playback" class="icon-button" aria-label="움직임 멈추기" title="움직임 멈추기">${icon('pause')}</button>
       <span class="tool-divider" aria-hidden="true"></span>
@@ -86,7 +86,8 @@ function tick(timestamp) {
   if (!state.playing || document.hidden) { lastFrame = null; return; }
   if (lastFrame === null) lastFrame = timestamp;
   // A 30 fps composition keeps thousands of actual text glyphs inexpensive.
-  if (timestamp - lastFrame >= 1000 / 30) {
+  // Allow clock jitter so a 30 Hz display does not skip alternate frames.
+  if (timestamp - lastFrame >= 1000 / 30 - 1) {
     advanceAnimation(state, (timestamp - lastFrame) / 1000);
     lastFrame = timestamp;
     scene.render();

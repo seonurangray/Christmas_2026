@@ -6,12 +6,12 @@ Build an animated ASCII Christmas tree in this repository, viewed in a browser. 
 ## Approaches
 - A flat text tree is lightweight but offers little depth when rotated.
 - A 3D tree projected into actual ASCII glyphs provides visible rotation and a distinctive text-art appearance. Chosen as the recommended direction.
-- Full WebGL meshes plus an ASCII image filter require GPU support and pixel readback. Instead, use Three.js perspective math and a depth-aware Canvas 2D glyph renderer: actual letters, no GPU requirement, compact bundle.
+- For the indoor revision, cache procedural Canvas room artwork, animate the tree with Three.js matrices, then sample the complete room into a colored ASCII glyph atlas. A half-resolution software surface avoids GPU readbacks and keeps the composition consistent without external assets.
 
 ## Experience
-The user requested removing the introduction, heading and description so only the scene is visible, adding festive surroundings freely, and making the background pure black. A full-screen rotating tree sits in a field of ASCII stars, with a crescent moon, small forest trees, presents, a snowman, snowdrifts and occasional shooting stars. Small icon-only controls sit at the bottom; settings text appears only when opened.
+Latest user reference: https://www.instagram.com/reel/DgKskOKBGZ1/ (viewed directly in Chrome). The user wants its nostalgic, warm indoor Christmas-room mood: tree left, snow outside a curtained central window, fireplace/wreath/stockings right, a small CRT television and clock, rug and mug table in the foreground. Build an original procedural room with a dense colored ASCII texture. Fireplace flames/embers, window snow, tree and string lights, candles, CRT channels and mug steam animate through shared state.time. Keep small icon-only controls; no default visible headings or descriptions.
 
-Desktop and mobile use the entire viewport without scrolling. Palette: pure black #000000, pine #82b99b, gold #e7c587 and pale snow. All scenery uses printable ASCII characters. No external fonts or image assets. PNG export includes the scene and pure black background without decorative text or borders.
+The canvas fills the viewport; the complete portrait room fits inside it with pure black outer space. The room uses warm wood, red curtains and rug, green pine, amber fire and cool blue window snow. Sample procedural artwork into colored ASCII glyphs, with a faint cell tint for readability on phones. No external fonts, images, video or music. PNG export includes the room and pure black outer background without decorative text or borders.
 
 ## Behavior
 - Automatic slow rotation, mouse/touch drag, twinkling lights and falling snow.

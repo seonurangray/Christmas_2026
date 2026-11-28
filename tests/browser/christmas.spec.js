@@ -18,7 +18,7 @@ test('the ASCII scene draws and animates without browser errors', async ({ page 
   const visiblePixels = await canvas.evaluate((element) => {
     const pixels = element.getContext('2d').getImageData(0, 0, element.width, element.height).data;
     let count = 0;
-    for (let i = 3; i < pixels.length; i += 4) if (pixels[i] > 0) count++;
+    for (let i = 0; i < pixels.length; i += 4) if (pixels[i] + pixels[i + 1] + pixels[i + 2] > 24) count++;
     return count;
   });
   expect(visiblePixels).toBeGreaterThan(1000);

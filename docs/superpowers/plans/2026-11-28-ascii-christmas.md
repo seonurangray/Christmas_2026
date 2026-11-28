@@ -52,3 +52,11 @@
 - [x] Apply pure black to the page and PNG exports; remove the old title font.
 - [x] Verify scene-only layout fails before the change, then passes; inspect desktop/mobile views and review the changed code.
 - [x] Run final tests and production build; prepare the change for GitHub Pages. Deployment results are recorded in GitHub Actions.
+
+### Task 5: Reference-inspired cozy room
+- [x] Inspect the supplied Instagram reel, including multiple frames of its room and animation.
+- [x] Add and run failing room-fit tests for phone, desktop, landscape and zero-size viewports.
+- [x] Build cached procedural room artwork, shared-time animated details and a colored ASCII glyph atlas.
+- [x] Preserve playback, themes, window-snow toggle, tree interaction, reduced motion, PNG export and black outer background.
+- [x] Inspect desktop/mobile room screenshots; remove obsolete outdoor scenery and update documentation.
+- [x] Complete independent review, final tests/build and publication preparation. Public deployment results are tracked in GitHub Actions.

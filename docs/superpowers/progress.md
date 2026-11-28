@@ -28,3 +28,13 @@
 - Added ASCII scenery, small icon controls and optional settings; removed unused display font. The scene-only browser assertion failed before implementation; the updated browser suite then passed all ten cases.
 - Independent review found no material issues; its optional Escape-focus correction was applied. No default visible copy remains; all scenery shares the pause/reduced-motion time state.
 - Final revision checks: seven unit tests and ten Chrome browser tests pass, production build succeeds, and git diff has no whitespace errors. Page background is rgb(0,0,0), initial visible body text is empty, exported PNG corner is RGBA(0,0,0,255), and Escape returns focus to the settings button.
+
+## Cozy room reference revision
+
+- User requested the mood of Instagram reel `DgKskOKBGZ1`. Direct browser viewing succeeded; inspected frames at 1, 4 and 8 seconds. Reference shows a warm room with tree, snowy curtained window, fireplace and stockings, CRT television, clock, rug and mug table.
+- Implemented original procedural artwork and animation using local code, sampled into a pre-rendered colored ASCII glyph atlas. Black outer background and icon controls remain; all animation uses the existing shared time state.
+- Four room-fit tests failed against the initial stub and passed after implementation. Eleven unit tests and ten browser tests passed in the first full run. Desktop and mobile screenshots inspected, then character cell tint and tree/fire highlights adjusted for readability.
+- Local QA uses temporary Vite servers which are closed in finally blocks, preserving the user's request to keep the local server off.
+- Final room review: no material findings. Increased table/mug/steam contrast after screenshot review. Final tests: 11 unit + 10 Chrome browser checks pass; production build succeeds.
+- Measured Chrome playback initially rendered 17 fps on a 30 Hz requestAnimationFrame cadence. Render itself took ~14 ms; a strict frame threshold skipped frames due to clock jitter. Added 1 ms scheduling tolerance, then measured 30 fps with ~12 ms average render time. Half-resolution software compositing and a glyph atlas reduce rendering work.
+- All temporary local servers were shut down after verification.
