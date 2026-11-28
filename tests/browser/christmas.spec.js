@@ -3,6 +3,38 @@ import { createHash } from 'node:crypto';
 
 const frame = async (page) => createHash('sha256').update(await page.locator('#tree-canvas').evaluate((canvas) => canvas.toDataURL())).digest('hex');
 
+test.use({ timezoneId: 'Asia/Seoul' });
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-28T03:00:00Z'));
+});
+
+test('the real local clock updates at midnight even while the room is paused', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-28T14:59:30Z'));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const canvas = page.locator('#tree-canvas');
+  await expect(canvas).toHaveAttribute('aria-description', '현재 시각 23:59');
+  const before = await frame(page);
+  await page.clock.setFixedTime(new Date('2026-11-28T15:00:00Z'));
+  await expect(canvas).toHaveAttribute('aria-description', '현재 시각 00:00');
+  expect(await frame(page)).not.toBe(before);
+  await expect(page.getByRole('button', { name: '움직임 재생하기' })).toBeVisible();
+});
+
+test('the room fills the former black margins on desktop and mobile', async ({ page }) => {
+  for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    const coloredPixels = await page.locator('#tree-canvas').evaluate(canvas => {
+      const pixels = canvas.getContext('2d').getImageData(0, 0, 100, 80).data;
+      let count = 0;
+      for (let i = 0; i < pixels.length; i += 4) if (pixels[i] + pixels[i + 1] + pixels[i + 2] > 24) count++;
+      return count;
+    });
+    expect(coloredPixels).toBeGreaterThan(100);
+  }
+});
+
 test('the ASCII scene draws and animates without browser errors', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));

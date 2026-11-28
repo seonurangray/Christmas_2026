@@ -38,3 +38,11 @@
 - Final room review: no material findings. Increased table/mug/steam contrast after screenshot review. Final tests: 11 unit + 10 Chrome browser checks pass; production build succeeds.
 - Measured Chrome playback initially rendered 17 fps on a 30 Hz requestAnimationFrame cadence. Render itself took ~14 ms; a strict frame threshold skipped frames due to clock jitter. Added 1 ms scheduling tolerance, then measured 30 fps with ~12 ms average render time. Half-resolution software compositing and a glyph atlas reduce rendering work.
 - All temporary local servers were shut down after verification.
+
+## Real clock and filled margins
+
+- User requested actual time and filling the black empty areas. Added local 24-hour clock formatting, midnight rollover, and minute-based updates while the room is paused. The clock's ASCII digits are drawn sharply for phone readability.
+- Added a cached extended room backdrop: wallpaper and perspective flooring continue to all edges; wide displays gain a bookshelf/picture and armchair/lamp, and tall displays gain ceiling lights, hanging stars and extra gifts.
+- Two clock unit tests and the two new browser scenarios failed before implementation. The 13-unit/12-browser suite then passed, including paused 23:59 to 00:00 rollover and visible scenery in formerly black regions on both desktop and mobile.
+- Independent review found no actionable issues in clock/timezone/timer, resizing/compositing or export behavior. Desktop and mobile screenshots inspected. Final browser run follows a small clock-legibility improvement.
+- Final verification: 13 unit tests and 12 browser tests pass after the legibility adjustment; production build succeeds.

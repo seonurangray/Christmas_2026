@@ -1,6 +1,7 @@
 import { Matrix4, Vector3 } from 'three';
 import { createTreePoints, seededRandom } from './geometry.js';
 import { ellipse, gift, line, polygon } from './room-art.js';
+import { getClockDisplay } from './room-clock.js';
 
 const THEMES = {
   classic: { needles: ['#10391d', '#19542b', '#286b36', '#3b8542'], lights: ['#f3b94d', '#f4d779', '#bd3425', '#3f87d2', '#38984d'] },
@@ -150,8 +151,8 @@ export function createRoomMotion() {
     glow(ctx, 482, 620, 105, '#6395a50c');
   }
 
-  function clock(ctx, time) {
-    const digits = ['0110000', '1101101', '1111110', '1111110'];
+  function clock(ctx, now) {
+    const { digits } = getClockDisplay(now);
     const segments = [[3, 0, 17, 4], [20, 4, 4, 15], [20, 23, 4, 15], [3, 38, 17, 4], [0, 23, 4, 15], [0, 4, 4, 15], [3, 19, 17, 4]];
     for (let i = 0; i < 4; i++) {
       const x = 421 + i * 34 + (i > 1 ? 13 : 0);
@@ -160,7 +161,7 @@ export function createRoomMotion() {
         ctx.fillRect(x + sx, 735 + sy, w, h);
       });
     }
-    ctx.fillStyle = Math.sin(time * Math.PI * 2) > -0.1 ? '#6fc666' : '#24442a';
+    ctx.fillStyle = '#6fc666';
     ctx.fillRect(486, 746, 4, 4); ctx.fillRect(486, 763, 4, 4);
   }
 
@@ -193,12 +194,12 @@ export function createRoomMotion() {
     }
   }
 
-  return (ctx, state) => {
+  return (ctx, state, now) => {
     windowScene(ctx, state);
     tree(ctx, state);
     fire(ctx, state.time);
     television(ctx, state.time);
-    clock(ctx, state.time);
+    clock(ctx, now);
     finishingLights(ctx, state.time);
   };
 }

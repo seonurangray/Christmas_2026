@@ -1,6 +1,8 @@
 import { createRoomArt } from './room-art.js';
 import { createRoomMotion } from './room-motion.js';
 import { getRoomFrame, ROOM_WIDTH, ROOM_HEIGHT } from './room-layout.js';
+import { getClockDisplay } from './room-clock.js';
+import { createRoomSurroundings } from './room-surroundings.js';
 
 const GLYPHS = '.,:+*x%#@';
 const LEVELS = [0, 16, 28, 44, 68, 100, 148, 208, 255];
@@ -54,6 +56,10 @@ export function createScene(canvas, state) {
   let width = 1;
   let height = 1;
   let frame;
+  let surroundings;
+  let columns = 1;
+  let rows = 1;
+  let clockLabel = '';
 
   function resize() {
     const bounds = canvas.getBoundingClientRect();
@@ -63,26 +69,37 @@ export function createScene(canvas, state) {
     canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     frame = getRoomFrame(width, height);
-    samples.width = frame.columns; samples.height = frame.rows;
+    const baseColumns = width / (frame.width / frame.columns);
+    const baseRows = height / (frame.height / frame.rows);
+    const density = Math.max(1, Math.sqrt(baseColumns * baseRows / 28000));
+    columns = Math.max(1, Math.ceil(baseColumns / density));
+    rows = Math.max(1, Math.ceil(baseRows / density));
+    samples.width = columns; samples.height = rows;
+    if (surroundings) { surroundings.width = 0; surroundings.height = 0; }
+    surroundings = createRoomSurroundings(width, height, frame);
     render();
   }
 
   function render() {
     if (!frame) return;
+    const now = new Date();
+    const currentClock = getClockDisplay(now).label;
+    if (currentClock !== clockLabel) {
+      clockLabel = currentClock;
+      canvas.setAttribute('aria-description', `현재 시각 ${currentClock}`);
+    }
     frameContext.drawImage(base, 0, 0);
-    motion(frameContext, state);
-    const shade = frameContext.createRadialGradient(480, 620, 220, 480, 620, 840);
-    shade.addColorStop(0, 'transparent'); shade.addColorStop(1, '#00000088');
-    frameContext.fillStyle = shade; frameContext.fillRect(0, 0, ROOM_WIDTH, ROOM_HEIGHT);
-    sampleContext.drawImage(frameCanvas, 0, 0, frame.columns, frame.rows);
-    const pixels = sampleContext.getImageData(0, 0, frame.columns, frame.rows).data;
+    motion(frameContext, state, now);
+    sampleContext.drawImage(surroundings, 0, 0, columns, rows);
+    sampleContext.drawImage(frameCanvas, frame.x / width * columns, frame.y / height * rows, frame.width / width * columns, frame.height / height * rows);
+    const pixels = sampleContext.getImageData(0, 0, columns, rows).data;
     context.fillStyle = '#000'; context.fillRect(0, 0, width, height);
     context.imageSmoothingEnabled = true;
-    const cellWidth = frame.width / frame.columns;
-    const cellHeight = frame.height / frame.rows;
-    for (let row = 0; row < frame.rows; row++) {
-      for (let column = 0; column < frame.columns; column++) {
-        const offset = (row * frame.columns + column) * 4;
+    const cellWidth = width / columns;
+    const cellHeight = height / rows;
+    for (let row = 0; row < rows; row++) {
+      for (let column = 0; column < columns; column++) {
+        const offset = (row * columns + column) * 4;
         const r = pixels[offset]; const g = pixels[offset + 1]; const b = pixels[offset + 2];
         const light = r * 0.2126 + g * 0.7152 + b * 0.0722;
         if (light < 5) continue;
@@ -92,12 +109,24 @@ export function createScene(canvas, state) {
         const index = color * GLYPHS.length + glyph;
         context.drawImage(atlas,
           index % ATLAS_COLUMNS * TILE_WIDTH, Math.floor(index / ATLAS_COLUMNS) * TILE_HEIGHT, TILE_WIDTH, TILE_HEIGHT,
-          frame.x + column * cellWidth, frame.y + row * cellHeight, cellWidth, cellHeight);
+          column * cellWidth, row * cellHeight, cellWidth, cellHeight);
       }
     }
+    // Keep the clock's ASCII digits crisp enough to read on small phone screens.
+    context.save();
+    const scaleX = frame.width / ROOM_WIDTH;
+    const scaleY = frame.height / ROOM_HEIGHT;
+    context.fillStyle = '#101b10';
+    context.fillRect(frame.x + 365 * scaleX, frame.y + 729 * scaleY, 242 * scaleX, 52 * scaleY);
+    context.font = `${44 * scaleY}px 'SFMono-Regular', Consolas, monospace`;
+    context.textAlign = 'center'; context.textBaseline = 'middle';
+    context.fillStyle = '#85d66f';
+    context.fillText(currentClock, frame.x + 486 * scaleX, frame.y + 755 * scaleY);
+    context.restore();
   }
 
   async function save() {
+    render();
     const output = document.createElement('canvas');
     output.width = 1400; output.height = Math.round(height * (1400 / width));
     const image = output.getContext('2d');
@@ -112,7 +141,7 @@ export function createScene(canvas, state) {
   }
 
   function dispose() {
-    for (const surface of [base, frameCanvas, samples, atlas]) { surface.width = 0; surface.height = 0; }
+    for (const surface of [base, frameCanvas, samples, atlas, surroundings]) if (surface) { surface.width = 0; surface.height = 0; }
   }
 
   return { render, resize, save, dispose };

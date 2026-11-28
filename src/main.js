@@ -111,6 +111,17 @@ try {
   scene.resize();
   syncPlayback();
 
+  // The room may be paused, but its real clock still needs to roll over each minute.
+  let clockMinute = Math.floor(Date.now() / 60000);
+  const clockTimer = setInterval(() => {
+    if (document.hidden) return;
+    const minute = Math.floor(Date.now() / 60000);
+    if (minute !== clockMinute) {
+      clockMinute = minute;
+      if (!state.playing) scene.render();
+    }
+  }, 1000);
+
   playback.addEventListener('click', () => {
     state.playing = !state.playing;
     syncPlayback();
@@ -207,6 +218,7 @@ try {
     if (event.matches) { state.playing = false; syncPlayback(); }
   });
   if (import.meta.hot) import.meta.hot.dispose(() => {
+    clearInterval(clockTimer);
     if (frameId !== null) cancelAnimationFrame(frameId);
     observer.disconnect();
     scene.dispose();

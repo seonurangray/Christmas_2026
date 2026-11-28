@@ -60,3 +60,11 @@
 - [x] Preserve playback, themes, window-snow toggle, tree interaction, reduced motion, PNG export and black outer background.
 - [x] Inspect desktop/mobile room screenshots; remove obsolete outdoor scenery and update documentation.
 - [x] Complete independent review, final tests/build and publication preparation. Public deployment results are tracked in GitHub Actions.
+
+### Task 6: Actual local time and filled margins
+- [x] Add failing clock-format/midnight tests and browser cases for paused clock updates and nonempty outer regions.
+- [x] Read device local time for the clock, update paused displays on minute changes, and keep exported digits current.
+- [x] Extend wallpaper/floor to the viewport and add furniture, hanging lights/stars and presents outside the main room.
+- [x] Preserve the full room on phone/desktop layouts and cap total ASCII grid density.
+- [x] Review the changes independently, inspect both layouts, and run the full tests and production build.
+- [x] Complete publication preparation; live deployment results are tracked in GitHub Actions.
