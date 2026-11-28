@@ -1,0 +1,45 @@
+# ASCII Christmas Implementation Plan
+
+> **For agentic workers:** Use superpowers:executing-plans to implement this plan in this session. Steps use checkbox syntax for tracking.
+
+**Goal:** Deliver an interactive, animated ASCII Christmas tree for the browser.
+
+**Architecture:** Vite with vanilla JavaScript. Three.js perspective camera and transforms project procedural point geometry; Canvas 2D draws actual ASCII glyphs. A small independent animation state module governs playback and timing.
+
+**Tech Stack:** JavaScript, Three.js, Canvas 2D, Vite, Node test runner, Playwright with installed Chrome.
+
+**Spec:** `docs/superpowers/specs/2026-11-28-ascii-christmas-design.md`
+
+## Global Constraints
+- Work in the existing repository; no deployment or system license changes.
+- Use ASCII characters for the scene. No remotely loaded fonts, imagery or runtime CDN dependencies.
+- Speed range 0.25–2; reduced motion starts paused; hidden tabs stop the animation loop.
+
+## Review Focus
+- Narrow screens: no horizontal overflow, all controls reachable.
+- Reduced motion: still composition until explicit play.
+- Long inactive tabs: no large time jump on resume.
+- Pointer cancellation: rotation never remains stuck in dragging state.
+- Export: PNG is valid, opaque and contains the current tree.
+
+### Task 1: Scene and animation model
+**Files:** `src/animation.js`, `src/geometry.js`, `tests/animation.test.js`, `tests/geometry.test.js`.
+**Interfaces:** `createAnimationState({reducedMotion})` and `advanceAnimation(state, deltaSeconds)`; `createTreePoints(seed)` returns `{x,y,z,glyph,kind,phase}` objects.
+- [x] Write failing tests for frozen time when paused, stopped rotation with moving snow, bounded resume deltas, and finite non-flat geometry made of ASCII.
+- [x] Run `npm test` and confirm failures expose missing behavior.
+- [x] Implement state updates and procedural tree, garland, ornament, star, trunk and ground geometry.
+- [x] Run `npm test`; expect all passing.
+
+### Task 2: Browser experience
+**Files:** `src/main.js`, `src/scene.js`, `src/style.css`, `index.html`, `public/favicon.svg`, `tests/browser/christmas.spec.js`.
+**Interfaces:** `createScene(canvas, state)` returns `{render, resize, save, dispose}`; UI mutates the animation state and redraws.
+- [x] Write browser checks for render, motion, pause, themes, switches, drag, export, mobile and reduced motion.
+- [x] Run browser tests against the empty page and confirm a user-visible feature fails.
+- [x] Build the responsive UI and glyph renderer; wire timing, input, preferences and export.
+- [x] Run unit/browser tests and `npm run build`; inspect desktop/mobile screenshots.
+
+### Task 3: Handoff
+**Files:** `README.md`, `docs/superpowers/progress.md`.
+- [x] Document local commands, controls, skill sources and verification.
+- [x] Review the actual implementation against the spec, fix material issues, rerun relevant checks.
+- [x] Provide the working local URL and note any remaining verification limits.

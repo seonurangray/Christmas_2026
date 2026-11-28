@@ -1,0 +1,24 @@
+# Execution ledger — ASCII Christmas
+
+- Plan: `docs/superpowers/plans/2026-11-28-ascii-christmas.md`.
+- User authorized the recommended direction and implementation; continue without additional design questions.
+- Installed frontend-design, threejs-fundamentals, threejs-geometry and threejs-performance into the user's Codex skills directory.
+- Working in the user's existing empty checkout. System Git exits with the Xcode-license message, so branch/worktree/commit operations cannot run; file work and tests proceed in place.
+- Pre-flight: Task 2 consumes the state and geometry interfaces defined in Task 1; consistent.
+- Three.js skill targets r186; npm currently provides r187. Use stable camera/math APIs, verify installed code and browser behavior.
+- Task 1: complete. Seven unit tests failed against stub behavior, then passed with the real model and procedural geometry.
+- Task 2: browser tests failed on the empty page as expected. First implementation passes all six Chrome integration tests, including pause/resume, colors/settings/drag/reset, PNG download, reduced motion and mobile overflow.
+- Korean display type uses a locally bundled 12 KB Gowun Batang title subset, with its SIL OFL license. No runtime font CDN.
+
+- Task 2: complete. Keyboard rotation, pointer cancellation, 320 px local-asset rendering, and responsive screenshots verified.
+- Final review: independent read-only reviewer found no Critical/Important issues; confirmed widths 320–2560 have no horizontal overflow. One PNG bottom-row alpha seam was reproduced at widths 320 and 1920, then corrected by filling physical output pixels before scaling. Both regression cases failed before the fix and pass afterward. No findings remain deferred.
+- Production smoke: built app works under /christmas/, local title font loads, and PNG decodes correctly with visible glyphs.
+- Task 3: complete. README includes setup, controls, build, tests, architecture, skill sources and font licensing. Final verification: 7 unit tests and 10 Chrome browser tests pass; production build succeeds.
+- Verification limit: Safari and physical touch devices were not tested. Git commits/branches remain unavailable due to the host Xcode-license restriction. Local preview remains at http://127.0.0.1:4173/.
+
+## GitHub Pages publication
+
+- User explicitly authorized making `seonurangray/Christmas_2026` public, uploading the source, and publishing through GitHub Pages.
+- Confirmed the remote repository is empty and the authenticated user has admin and push permissions.
+- Located a working Git executable at `/Library/Developer/CommandLineTools/usr/bin/git`; system licensing was not changed.
+- Deployment preflight: seven unit tests pass and the production build succeeds. The browser suite previously passed all ten checks on this same application source.
