@@ -68,3 +68,10 @@
 - [x] Preserve the full room on phone/desktop layouts and cap total ASCII grid density.
 - [x] Review the changes independently, inspect both layouts, and run the full tests and production build.
 - [x] Complete publication preparation; live deployment results are tracked in GitHub Actions.
+
+### Task 7: ASCII clock and no control bar
+- [x] Reproduce ordinary clock-number rendering and visible control bar with failing tests.
+- [x] Build five-row # patterns for real-time digits and remove all on-screen controls.
+- [x] Preserve drag and optional keyboard playback/theme/snow/reset/export shortcuts.
+- [x] Verify 14 unit tests, 13 browser tests, build, screenshots, and read-only review.
+- [x] Prepare the reviewed change for public deployment; live results are tracked in GitHub Actions.

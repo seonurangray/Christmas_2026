@@ -8,6 +8,14 @@ test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-11-28T03:00:00Z'));
 });
 
+test('only the Christmas scene is shown, without an on-screen control bar', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#tree-canvas')).toBeVisible();
+  await expect(page.getByRole('toolbar')).toHaveCount(0);
+  await expect(page.locator('button, summary, input')).toHaveCount(0);
+  expect(await page.locator('body').innerText()).toBe('');
+});
+
 test('the real local clock updates at midnight even while the room is paused', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-11-28T14:59:30Z'));
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -18,7 +26,9 @@ test('the real local clock updates at midnight even while the room is paused', a
   await page.clock.setFixedTime(new Date('2026-11-28T15:00:00Z'));
   await expect(canvas).toHaveAttribute('aria-description', '현재 시각 00:00');
   expect(await frame(page)).not.toBe(before);
-  await expect(page.getByRole('button', { name: '움직임 재생하기' })).toBeVisible();
+  const after = await frame(page);
+  await page.waitForTimeout(150);
+  expect(await frame(page)).toBe(after);
 });
 
 test('the room fills the former black margins on desktop and mobile', async ({ page }) => {
@@ -61,48 +71,39 @@ test('the ASCII scene draws and animates without browser errors', async ({ page 
 
 test('pause freezes the scene and play resumes it', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: '움직임 멈추기' }).click();
+  await page.locator('#tree-canvas').press('Space');
   const paused = await frame(page);
   await page.waitForTimeout(250);
   expect(await frame(page)).toBe(paused);
-  await page.getByRole('button', { name: '움직임 재생하기' }).click();
+  await page.locator('#tree-canvas').press('Space');
   await expect.poll(() => frame(page)).not.toBe(paused);
 });
 
-test('themes, snow, rotation, speed, dragging and reset work while paused', async ({ page }) => {
+test('keyboard themes, snow, dragging and reset work without a control bar', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await page.getByRole('button', { name: '움직임 멈추기' }).click();
+  const canvas = page.locator('#tree-canvas');
   const classic = await frame(page);
-  await page.getByRole('button', { name: '골든' }).click();
-  await expect(page.getByRole('button', { name: '골든' })).toHaveAttribute('aria-pressed', 'true');
+  await canvas.press('2');
   expect(await frame(page)).not.toBe(classic);
   const golden = await frame(page);
-  await page.getByRole('switch', { name: '눈 내리기' }).click();
-  await expect(page.getByRole('switch', { name: '눈 내리기' })).toHaveAttribute('aria-checked', 'false');
+  await canvas.press('s');
   expect(await frame(page)).not.toBe(golden);
-  await page.getByRole('button', { name: '장면 설정' }).click();
-  await page.getByRole('switch', { name: '자동 회전' }).click();
-  await expect(page.getByRole('switch', { name: '자동 회전' })).toHaveAttribute('aria-checked', 'false');
-  await page.getByRole('slider', { name: '회전 속도' }).fill('1.5');
   const beforeDrag = await frame(page);
-  const box = await page.locator('#tree-canvas').boundingBox();
+  const box = await canvas.boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
   await page.mouse.move(box.x + box.width / 2 + 100, box.y + box.height / 2, { steps: 6 });
   await page.mouse.up();
   expect(await frame(page)).not.toBe(beforeDrag);
-  await page.getByRole('button', { name: '장면 설정' }).click();
-  await page.getByRole('button', { name: '처음으로' }).click();
-  await expect(page.getByRole('button', { name: '클래식' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('switch', { name: '눈 내리기' })).toHaveAttribute('aria-checked', 'true');
-  await expect(page.getByRole('switch', { name: '자동 회전' })).toHaveAttribute('aria-checked', 'true');
-  await expect(page.getByRole('slider', { name: '회전 속도' })).toHaveValue('1');
+  await canvas.press('r');
+  expect(await frame(page)).toBe(classic);
 });
 
 test('saving downloads a valid PNG of the current scene', async ({ page }) => {
   await page.goto('/');
   const downloadPromise = page.waitForEvent('download');
-  await page.getByRole('button', { name: '장면 저장' }).click();
+  await page.locator('#tree-canvas').press('d');
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toBe('christmas-2026.png');
   const stream = await download.createReadStream();
@@ -118,7 +119,7 @@ for (const width of [320, 1920]) {
     await page.setViewportSize({ width, height: 1000 });
     await page.goto('/');
     const downloadPromise = page.waitForEvent('download');
-    await page.getByRole('button', { name: '장면 저장' }).click();
+    await page.locator('#tree-canvas').press('d');
     const stream = await (await downloadPromise).createReadStream();
     const chunks = [];
     for await (const chunk of stream) chunks.push(chunk);
@@ -144,11 +145,13 @@ for (const width of [320, 1920]) {
 test('reduced motion starts still and explicit play animates', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await expect(page.getByRole('button', { name: '움직임 재생하기' })).toBeVisible();
+  const after = await frame(page);
+  await page.waitForTimeout(150);
+  expect(await frame(page)).toBe(after);
   const still = await frame(page);
   await page.waitForTimeout(250);
   expect(await frame(page)).toBe(still);
-  await page.getByRole('button', { name: '움직임 재생하기' }).click();
+  await page.locator('#tree-canvas').press('Space');
   await expect.poll(() => frame(page)).not.toBe(still);
 });
 
@@ -158,8 +161,10 @@ test('mobile layout has no horizontal overflow and controls stay reachable', asy
   await expect(page.locator('#tree-canvas')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight)).toBe(true);
-  await page.getByRole('button', { name: '프로스트' }).click();
-  await expect(page.getByRole('button', { name: '프로스트' })).toHaveAttribute('aria-pressed', 'true');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const beforeTheme = await frame(page);
+  await page.locator('#tree-canvas').press('3');
+  expect(await frame(page)).not.toBe(beforeTheme);
   await page.screenshot({ path: 'test-results/mobile.png', fullPage: true });
 });
 
@@ -190,7 +195,7 @@ test('the narrowest layout renders using only locally served assets', async ({ p
   await page.setViewportSize({ width: 320, height: 700 });
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready);
-  await expect(page.getByRole('button', { name: '움직임 멈추기' })).toBeVisible();
+  await expect(page.locator('#tree-canvas')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   expect(externalRequests).toEqual([]);
 });

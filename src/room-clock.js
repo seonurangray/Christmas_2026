@@ -5,3 +5,20 @@ export function getClockDisplay(date = new Date()) {
   const minutes = String(date.getMinutes()).padStart(2, '0');
   return { label: `${hours}:${minutes}`, digits: [...hours, ...minutes].map(digit => SEGMENTS[Number(digit)]) };
 }
+
+export function getAsciiClockRows(label) {
+  const patterns = {
+    '0': ['###', '# #', '# #', '# #', '###'],
+    '1': ['  #', '  #', '  #', '  #', '  #'],
+    '2': ['###', '  #', '###', '#  ', '###'],
+    '3': ['###', '  #', '###', '  #', '###'],
+    '4': ['# #', '# #', '###', '  #', '  #'],
+    '5': ['###', '#  ', '###', '  #', '###'],
+    '6': ['###', '#  ', '###', '# #', '###'],
+    '7': ['###', '  #', '  #', '  #', '  #'],
+    '8': ['###', '# #', '###', '# #', '###'],
+    '9': ['###', '# #', '###', '  #', '###'],
+    ':': [' ', '#', ' ', '#', ' '],
+  };
+  return Array.from({ length: 5 }, (_, row) => [...label].map(char => patterns[char][row]).join(' '));
+}

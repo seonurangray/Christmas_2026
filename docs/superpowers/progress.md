@@ -46,3 +46,9 @@
 - Two clock unit tests and the two new browser scenarios failed before implementation. The 13-unit/12-browser suite then passed, including paused 23:59 to 00:00 rollover and visible scenery in formerly black regions on both desktop and mobile.
 - Independent review found no actionable issues in clock/timezone/timer, resizing/compositing or export behavior. Desktop and mobile screenshots inspected. Final browser run follows a small clock-legibility improvement.
 - Final verification: 13 unit tests and 12 browser tests pass after the legibility adjustment; production build succeeds.
+
+## ASCII clock correction and control-bar removal
+
+- User correctly identified that the sharp clock overlay used ordinary numeral text rather than ASCII-art digits. Replaced it with five-row #/space patterns while preserving actual local time and paused minute refresh.
+- Removed the full bottom toolbar per the user's screenshot. Scene-only display retains optional keyboard shortcuts and pointer dragging; event handlers use AbortController cleanup.
+- Regression tests failed before implementation. Final verification: 14 unit tests and 13 browser tests pass; production build and whitespace checks succeed. Screenshots confirm ASCII clock marks and zero visible controls. Independent read-only review found no actionable issues.

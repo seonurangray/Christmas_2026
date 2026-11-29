@@ -1,7 +1,7 @@
 import { createRoomArt } from './room-art.js';
 import { createRoomMotion } from './room-motion.js';
 import { getRoomFrame, ROOM_WIDTH, ROOM_HEIGHT } from './room-layout.js';
-import { getClockDisplay } from './room-clock.js';
+import { getClockDisplay, getAsciiClockRows } from './room-clock.js';
 import { createRoomSurroundings } from './room-surroundings.js';
 
 const GLYPHS = '.,:+*x%#@';
@@ -112,16 +112,19 @@ export function createScene(canvas, state) {
           column * cellWidth, row * cellHeight, cellWidth, cellHeight);
       }
     }
-    // Keep the clock's ASCII digits crisp enough to read on small phone screens.
+    // Form each time digit from a five-row pattern of ASCII # marks.
     context.save();
     const scaleX = frame.width / ROOM_WIDTH;
     const scaleY = frame.height / ROOM_HEIGHT;
     context.fillStyle = '#101b10';
     context.fillRect(frame.x + 365 * scaleX, frame.y + 729 * scaleY, 242 * scaleX, 52 * scaleY);
-    context.font = `${44 * scaleY}px 'SFMono-Regular', Consolas, monospace`;
+    const lineHeight = 52 * scaleY / 5;
+    context.font = `${lineHeight * 1.25}px 'SFMono-Regular', Consolas, monospace`;
     context.textAlign = 'center'; context.textBaseline = 'middle';
     context.fillStyle = '#85d66f';
-    context.fillText(currentClock, frame.x + 486 * scaleX, frame.y + 755 * scaleY);
+    getAsciiClockRows(currentClock).forEach((row, index) => {
+      context.fillText(row, frame.x + 486 * scaleX, frame.y + 729 * scaleY + (index + 0.5) * lineHeight);
+    });
     context.restore();
   }
 
